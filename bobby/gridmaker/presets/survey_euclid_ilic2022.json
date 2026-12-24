@@ -1,0 +1,72 @@
+{
+  "_note": "Euclid photometric survey of Ilic et al. 2022 (Euclid preparation XV, arXiv:2106.08346), which takes n(z) from Blanchard et al. 2020 (Euclid preparation VII, arXiv:1910.09273, Eqs. 113-115 and Table 5): n(z) ~ (z/z0)^2 exp[-(z/z0)^1.5], z0 = 0.9/sqrt(2), 10 equipopulated bins, photo-z error 0.05(1+z) with 10% outliers; constant bias b_i = sqrt(1+z_i) at the bin centres; density-only number counts (no RSD, no magnification). n_gal = 30/arcmin^2, sigma_e = 0.30 and f_sky = 0.36 go in the forecast's probes. No intrinsic alignments: plain CAMB does not have them (add an 'ia' block and vary AIA, ... with a build that does).",
+  "galaxies": {
+    "nofz": {
+      "analytic": "euclid",
+      "z_med": 0.9,
+      "edges": [
+        0.001,
+        0.42,
+        0.56,
+        0.68,
+        0.79,
+        0.9,
+        1.02,
+        1.15,
+        1.32,
+        1.58,
+        2.5
+      ],
+      "c_b": 1.0,
+      "z_b": 0.0,
+      "sigma_b": 0.05,
+      "c_0": 1.0,
+      "z_0": 0.1,
+      "sigma_0": 0.05,
+      "f_out": 0.1,
+      "z": {
+        "min": 0.001,
+        "max": 2.501,
+        "step": 0.001
+      }
+    },
+    "clustering_bins": "all",
+    "lensing_bins": "all",
+    "taper": null,
+    "bias": {
+      "model": "per_bin",
+      "values": [
+        1.100227,
+        1.220656,
+        1.272792,
+        1.317194,
+        1.358308,
+        1.4,
+        1.443953,
+        1.494992,
+        1.565248,
+        1.74356
+      ]
+    },
+    "magnification": null,
+    "z_mean": "centres",
+    "lmax": 1500
+  },
+  "source_terms": {
+    "counts_redshift": false,
+    "counts_lensing": false,
+    "counts_velocity": false
+  },
+  "vary_nuisance": [
+    "b1",
+    "b2",
+    "b3",
+    "b4",
+    "b5",
+    "b6",
+    "b7",
+    "b8",
+    "b9",
+    "b10"
+  ]
+}

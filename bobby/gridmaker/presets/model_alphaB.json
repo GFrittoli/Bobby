@@ -1,0 +1,48 @@
+{
+  "_note": "alpha_B Horndeski model (hi_class propto_omega): alpha_i = c_i Omega_DE(a), c_K = 1, c_B = xb, c_M = c_T = 0. hi_class needs A_s as input (sigma8 is held fixed by rescaling A_s).",
+  "code": {
+    "name": "hi_class"
+  },
+  "model": {
+    "settings": {
+      "Omega_Lambda": 0,
+      "Omega_fld": 0,
+      "Omega_smg": -1,
+      "gravity_model": "propto_omega",
+      "expansion_model": "lcdm",
+      "expansion_smg": 0.7,
+      "a_min_stability_test_smg": 1e-06,
+      "parameters_smg": "1.0, 0.2, 0.0, 0.0, 1.0",
+      "N_ur": 2.03066666667,
+      "YHe": 0.2454006,
+      "T_cmb": 2.72548
+    },
+    "parameters": {
+      "xb": {
+        "key": "parameters_smg",
+        "index": 1,
+        "value": 0.2
+      }
+    }
+  },
+  "cosmology": {
+    "H0": 67.37,
+    "Omegab": 0.049,
+    "Omegam": 0.315,
+    "ns": 0.966,
+    "As": 2.09681e-09,
+    "tau": 0.058,
+    "mnu": 0.06
+  },
+  "nonlinear": {
+    "model": "none"
+  },
+  "vary": [
+    "sigma8",
+    "H0",
+    "Omegab",
+    "Omegam",
+    "ns",
+    "xb"
+  ]
+}

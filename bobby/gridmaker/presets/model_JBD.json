@@ -1,0 +1,47 @@
+{
+  "_note": "Jordan-Brans-Dicke (hi_class 'brans dicke'): V0 tuned, omega_BD = jbd, phi_ini = 1, phi_ini' = 1.",
+  "code": {
+    "name": "hi_class"
+  },
+  "model": {
+    "settings": {
+      "Omega_Lambda": 0,
+      "Omega_fld": 0,
+      "Omega_smg": -1,
+      "gravity_model": "brans dicke",
+      "parameters_smg": "0.7, 800.0, 1.0, 1.0",
+      "pert_initial_conditions_smg": "zero",
+      "a_min_stability_test_smg": 1e-06,
+      "N_ur": 2.03066666667,
+      "YHe": 0.2454006,
+      "T_cmb": 2.72548
+    },
+    "parameters": {
+      "jbd": {
+        "key": "parameters_smg",
+        "index": 1,
+        "value": 800.0
+      }
+    }
+  },
+  "cosmology": {
+    "H0": 67.37,
+    "Omegab": 0.049,
+    "Omegam": 0.315,
+    "ns": 0.966,
+    "As": 2.09681e-09,
+    "tau": 0.058,
+    "mnu": 0.06
+  },
+  "nonlinear": {
+    "model": "none"
+  },
+  "vary": [
+    "sigma8",
+    "H0",
+    "Omegab",
+    "Omegam",
+    "ns",
+    "jbd"
+  ]
+}

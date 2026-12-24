@@ -1,0 +1,46 @@
+{
+ "_note": "The demo: LCDM with plain CAMB, CMB T, E, phi and bins 3, 6, 9 of the Euclid analytic n(z) (clustering W1-W3, lensing W4-W6), to l = 600.",
+ "name": "demo",
+ "output": "@outputs/grids/demo",
+ "preset": "LCDM",
+ "survey": "euclid_ilic2022",
+ "code": {
+  "name": "camb"
+ },
+ "galaxies": {
+  "clustering_bins": [
+   3,
+   6,
+   9
+  ],
+  "lensing_bins": [
+   3,
+   6,
+   9
+  ],
+  "lmax": 600
+ },
+ "cmb": {
+  "enabled": true,
+  "lmax": 600
+ },
+ "vary": [
+  "sigma8",
+  "H0",
+  "Omegab",
+  "Omegam",
+  "ns",
+  "b3",
+  "b6",
+  "b9"
+ ],
+ "epsilons": [
+  -0.02,
+  -0.01,
+  0.01,
+  0.02
+ ],
+ "precision": {
+  "AccuracyBoost": 1.0
+ }
+}

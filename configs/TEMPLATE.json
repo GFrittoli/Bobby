@@ -1,0 +1,189 @@
+{
+  "_README": "Every option of a forecast, with its explanation in the '_note' keys (keys starting with '_' are comments and are ignored). The paths are placeholders (configs/demo.json is a working forecast). Copy it, keep what you need, delete the rest: every block except run_name, model, theory, probes and cases has defaults (given below). Relative paths are relative to this file.",
+
+  "run_name": "template",
+  "output_dir": "../outputs/template",
+  "_output_dir": "where everything is written: fishers/<case>.npz, sigma_summary.csv, bias/, plots/, derivatives/, config_used.json. Default outputs/<run_name> next to this file.",
+
+  "model": {
+    "_note": "The parameters varied in the forecast, with their fiducial values. They must match the grid: the stencil files are theta*(1+eps) around THESE values. A value null is read from the theory: the grid's grid_meta.json (cl_grid) or the tables' fiducials (cl_tables). The probes add their nuisance parameters themselves (shear_bias_1..n for weak lensing with shear_bias: true, the magnitude offset of each supernova probe).",
+    "parameters": {
+      "Omegam": 0.29961356383096827, "Omegab": 0.04818496605148178, "sigma8": 0.81029137,
+      "ns": 0.9698, "H0": 68.44,
+      "b1": 0.5125, "b2": 1.377, "b3": 0.222, "b4": -0.249,
+      "m1": 0.0842, "m2": 0.0532, "m3": 0.298, "m4": -0.0113,
+      "AIA": 1.0, "epsIA": 0.0001, "betaIA": 0.6
+    },
+    "_fisher_order": "optional list with the row order of the Fisher matrices (must contain every parameter, nuisances included). Default: parameters, then nuisances.",
+    "fixed": [],
+    "_fixed": "parameters kept at their fiducial (rows removed before inverting), e.g. [\"m1\", \"m2\"]. A parameter that does not enter the grid at all (tau here) is simply not listed in 'parameters'."
+  },
+
+  "theory": {
+    "cl_grid": {
+      "_note": "Precomputed spectra: <path>/<parameter>/{lensed,unlensed}/_pl_eps_3p0E-03.npz etc. and <path>/fiducial/{lensed,unlensed}/fiducial.npz, holding D_ell = ell(ell+1)C_ell/2pi. TT, TE, EE are read from lensed/, everything else from unlensed/.",
+      "path": "../outputs/grids/my_grid",
+      "epsilons": [-0.03, -0.018, -0.006, -0.003, 0.0, 0.003, 0.006, 0.018, 0.03],
+      "lensing": "potential",
+      "_lensing": "convention of the CMB lensing field P in the grid: 'potential' (phi; the grid stores [ell(ell+1)]^p D_ell), 'convergence', 'deflection_angle' or 'none'.",
+      "folders": {},
+      "_folders": "optional {parameter: folder} when a parameter's folder has another name",
+      "check_meta": true,
+      "_check_meta": "if <path>/grid_meta.json exists (EFTCAMB grid scripts), stop when a fiducial differs from the value the grid was made at"
+    },
+    "_cl_tables": "INSTEAD of cl_grid: spectra and derivatives computed elsewhere. {'format': 'npz', 'file': 'x.npz'} (cls (ell, spec), ell, derivatives (ell, spec, par), keys, params, optional fiducials and covariance (ell, spec, spec)) | {'format': 'class', 'cl_file': 'Cl.txt', 'derivatives_file': 'd.npy' (par, spec, ell), 'ells_file': 'ells.txt', 'parameter_names': [...], 'rename': {}, 'covariance_file': optional (spec, spec, ell), 'keys' or 'fields': column order} (the hi_class products). Parameters missing from the tables get a zero derivative.",
+    "sn_grid": {
+      "_note": "Luminosity distances for the supernova probes: one (n_eps, n_sn) .npy per parameter, at the redshifts of the sample. 'files' maps a parameter to its file name when they differ. Parameters without a file get a zero derivative.",
+      "path": "../outputs/grids/my_grid/supernovae",
+      "epsilons": [-0.03, -0.018, -0.006, -0.003, 0.0, 0.003, 0.006, 0.018, 0.03],
+      "files": {"Omegab": "d_ob"}
+    }
+  },
+
+  "probes": {
+    "_note": "One block per observable. kind: 'cmb' (fields T, E, P), 'galaxy_clustering', 'weak_lensing' (fields W1, W2, ... as named in the grid; 'W1-W10' expands) or 'supernovae'. A field may appear in several probes (e.g. P in Planck and SO lensing) but not twice in the same case.",
+    "planck": {
+      "kind": "cmb", "fields": ["T", "E", "P"],
+      "fsky": 0.7,
+      "_fsky": "sky fraction of the probe; how it combines in cross-covariances is covariance.fsky_method",
+      "ell": {"method": "per_field", "lmin": {"T": 2, "E": 2, "P": 8}, "lmax": {"T": 1500, "E": 1500, "P": 400}},
+      "_ell": "multipole range of each field. {'method': 'uniform', 'lmin': 10, 'lmax': 1500} | {'method': 'per_field', 'lmin': 10 or [per field] or {field: value}, 'lmax': [...]} | {'method': 'kmax', 'kmax': 0.25, 'z_mean': [per bin], 'lmin': 10, 'background': {'Omegam': 0.32, 'H0': 67}} -> lmax_i = floor(kmax chi(z_i) h - 1/2) | the same with 'chi_mean': [per bin, Mpc/h] instead of z_mean/background, and an optional 'lmax' cap. Every lmax is capped at the last multipole of the grid.",
+      "noise": {"method": "file", "file": "../data/noise/noise.npz", "block": "planck",
+                "keys": {"T": "T-T", "E": "E-E", "P": "phi-phi"}},
+      "_noise": "'file': an .npz of dicts {block: {name: N_ell indexed by ell}}; CMB probes map each field with 'keys', LSS probes use 'key' (same for all bins) or 'key_pattern' like 'G{i}-G{i}' (bins from 1) or 'G{i0}-G{i0}' (from 0); add 'first_ell': 2 if the arrays start at ell = 2. | 'white': {'T_uK_arcmin': 6, 'P_uK_arcmin': 8.5, 'beam_fwhm_arcmin': 1.4} for T and E | 'shot': {'n_gal_arcmin2': 30} or 'n_gal_arcmin2_per_bin' | 'shape': the same plus 'sigma_e': 0.3 | 'constant': {'value': 4.5e-8} (sr, one value or one per field) | 'zero'. Any method: 'factor' scales the noise."
+    },
+    "euclid_gc": {
+      "kind": "galaxy_clustering", "fields": "W1-W10", "fsky": 0.36,
+      "ell": {"method": "per_field", "lmin": 10, "lmax": [131, 284, 347, 398, 445, 490, 536, 588, 651, 750]},
+      "noise": {"method": "file", "file": "../data/noise/noise.npz", "block": "euclid", "key": "G5-G5"},
+      "_ssc_tracer": "name of the probe in the SSC kernels (default G for galaxy clustering, L for weak lensing)"
+    },
+    "euclid_wl": {
+      "kind": "weak_lensing", "fields": "W11-W20", "fsky": 0.36,
+      "ell": {"method": "per_field", "lmin": 10, "lmax": [131, 284, 347, 398, 445, 490, 536, 588, 651, 750]},
+      "noise": {"method": "file", "file": "../data/noise/noise.npz", "block": "euclid", "key": "L4-L4"},
+      "shear_bias": false,
+      "_shear_bias": "true adds one multiplicative shear bias per bin (C^AB -> (1+m_A)(1+m_B) C^AB; the parameter is the factor 1+m, fiducial 1), named by shear_bias_names (default 'shear_bias_{i}'); derivatives analytic"
+    },
+    "lsst_sn": {
+      "kind": "supernovae",
+      "sample": {"survey": "des", "dir": "/path/to/DES-SN5YR", "muerr_cut": 0.5},
+      "_sample": "'des' (DES-SN5YR: dir, muerr_cut) | 'pantheon' (Pantheon+: dir, zmin, drop_calibrators) | 'custom' (z list or .npy, and covariance .npy or sigma_mu, optional systematic .npy)",
+      "rescale": {"n_target": 150000, "mode": "stat", "sys_factor": 1.0},
+      "_rescale": "null = the sample as observed; otherwise forecast N = n_target supernovae with the same redshift distribution: 'stat' (statistical errors average down, systematics stay, times sys_factor), 'fisher' (everything averages down), 'statonly' (no systematics)",
+      "magnitude_offset": {"name": "M", "fiducial": -17.0},
+      "analytic_H0": true,
+      "_analytic_H0": "dm/dH0 = -5/(ln10 H0) instead of the d_L grid (d_L ~ 1/H0 at fixed Omega_m)",
+      "null_parameters": ["Omegab", "sigma8", "ns"],
+      "_null_parameters": "parameters whose d_L derivative is forced to zero (their d_L columns are round-off)"
+    }
+  },
+
+  "cases": [
+    {"_note": "A case = a combination of probes, and optionally which of their spectra to use. Its Fisher matrix is Cl part + SN part (independent). Options, all optional: exclude_crosses [[probeA, probeB]] (no cross-spectra between two probes); auto_only [probe] (no crosses between different fields of that probe); exclude_spectra ['TxT', 'W1xW14', 'Tx*', 'W*xP'] (patterns, either ordering, * wildcard); only_spectra [...] (keep only these); exclude_fields ['W3'] (drop fields entirely); ell_cap [lmin, lmax] (all fields); spectrum_ell {'TxE': [30, 1000], 'PxP': [null, 300]} (range of single spectra; null keeps the default); add_cases ['caseA', ...] (add the Fisher matrices of earlier, independent cases: e.g. Planck T/E at ell < 40 + SO at ell >= 40; 'probes' may then be empty). Selecting single spectra switches the covariance inversion from 'field' to covariance.fallback.",
+     "name": "CMB", "probes": ["planck"]},
+    {"name": "Euclid", "probes": ["euclid_gc", "euclid_wl"]},
+    {"name": "EuclidxCMB", "probes": ["planck", "euclid_gc", "euclid_wl"]},
+    {"name": "EuclidxCMB_noTT", "probes": ["planck", "euclid_gc", "euclid_wl"], "exclude_spectra": ["TxT"]},
+    {"name": "Euclid+CMB_nocross", "probes": ["planck", "euclid_gc", "euclid_wl"],
+     "exclude_crosses": [["planck", "euclid_gc"], ["planck", "euclid_wl"]]},
+    {"name": "EuclidxCMB+SN", "probes": ["planck", "euclid_gc", "euclid_wl", "lsst_sn"]}
+  ],
+
+  "covariance": {
+    "_note": "Gaussian covariance of the spectra, Cov(AB,CD) = [C~AC C~BD + C~AD C~BC]/((2 ell+1) f_sky), C~ = C + N.",
+    "source": "gaussian",
+    "_source": "'gaussian' (above) | 'shipped': the covariance of theory.cl_tables, inverted with 'fallback' on the active spectra (no SSC)",
+    "fsky_method": "geom",
+    "_fsky_method": "f_sky of Cov(AB,CD): 'geom' (f_A f_B f_C f_D)^(1/4) | 'min' min(f_A..f_D) | 'overall' one value, 'fsky_overall': 0.36",
+    "pair_rule": "strict",
+    "_pair_rule": "multipole range of a cross-spectrum: 'strict' (lmin = max, lmax = min of the two fields) | 'legacy' (the rule of the original notebooks for lmin)",
+    "inversion": "field",
+    "_inversion": "'field': analytic inverse from the 27x27-type field covariance (exact, fastest; needs strict pairs, no single-spectrum selection, fsky geom/overall) | numpy_inv (alias direct) | numpy_pinv (pinv) | svd | cholesky | solve | mpmath | mpmath_pseudo | flint (exact rationals) | SFX_method (50-digit ball arithmetic, the original notebooks' choice)",
+    "fallback": "numpy_inv",
+    "_fallback": "used for the cases where 'field' does not apply (reported by describe())",
+    "precondition": "auto",
+    "_precondition": "rescale each block to unit diagonal before inverting: true | false | 'auto' (on for the double-precision methods)",
+    "regularization": 0.0,
+    "_regularization": "lambda added to the diagonal before inverting; diagnostic only",
+    "digits": 50,
+    "cache": "auto",
+    "_cache": "save the per-ell inverse covariance blocks (outputs/<run>/precision/) and reuse them: 'auto' = when the inversion is not 'field' (flint, SFX_method, mpmath, tailored data vectors), true, false; cache_max_gb (default 2) caps the size"
+  },
+
+  "derivatives": {
+    "method": "polyfit",
+    "_method": "'polyfit' (least-squares polynomial through the stencil, differentiated at the fiducial; order 2 on all points is the validated default) | 'finite_difference' (Fornberg weights on the chosen points: exact for a polynomial through them) | 'newton' (Newton divided differences: the same estimator, computed independently) | 'precomputed' (an .npz with derivatives (ell, spectrum, parameter), keys, params, in 'precomputed')",
+    "polyfit_order": 2,
+    "stencil": "all",
+    "_stencil": "'all', or n = the n points closest to the fiducial (3 = central difference, 5 = five-point stencil, 9 = all), or a list of eps",
+    "reuse_saved": true,
+    "_reuse_saved": "reuse outputs/<run>/derivatives/cl_<method>.npz while grid, fields, parameters and settings are unchanged",
+    "per_parameter": {},
+    "_per_parameter": "settings of single parameters: {'mnu': {'stencil': [-0.006, -0.003, 0.0, 0.003, 0.006]}, 'w0': {'method': 'finite_difference', 'stencil': 5}, 'x': {'method': 'precomputed', 'precomputed': 'dx.npz'}, 'c0': {'method': 'points', 'polyfit_order': 2, 'anchor': 'dir of the fiducial', 'points': [{'delta': -2.5e-4, 'dir': '...'}, ...]}} ('points': absolute offsets, folders with unlensed.npz/lensed.npz or 'filename')."
+  },
+
+  "fisher": {
+    "inversion": "solve",
+    "_inversion": "how F is inverted for the errors: the methods of covariance.inversion except 'field'. Parameters along an exact degeneracy (e.g. H0 and M from supernovae alone) are reported as NaN; parameters a case does not constrain are left out and listed.",
+    "precondition": "auto",
+    "regularization": 0.0,
+    "digits": 50,
+    "rcond": null,
+    "_rcond": "cutoff of numpy_pinv (default 1e-15); with precondition it acts on the unit-diagonal matrix"
+  },
+
+  "ssc": {
+    "enabled": false,
+    "_note": "Super-sample covariance with PySSC (Woodbury update F_tot = F_G - dF). Needs: kernels_dir (redshift kernels), response_file (responses per probe pair), pyssc_dir. File formats: data/README.md.",
+    "kernels_dir": "../data/ssc/kernels",
+    "response_file": "../data/ssc/responses.npz",
+    "pyssc_dir": "/path/to/PySSC",
+    "response_cleaning": "fabien", "response_threshold": 5.0, "pyssc_convention": 0
+  },
+
+  "priors": {
+    "_note": "Gaussian priors added to every case: {'type': 'gaussian', 'parameter': 'ns', 'sigma': 0.0042} | {'type': 'omega_b_h2', 'sigma': 0.00038} (BBN, acts on Omega_b and H0) | {'type': 'fisher', 'file': 'other.npz', 'matrix': 'fisher', 'params': 'params'} (a whole external Fisher matrix; its extra parameters are marginalised). 'enabled': false switches one off.",
+    "list": [
+      {"name": "omega_b_BBN", "type": "omega_b_h2", "sigma": 0.00038, "enabled": false}
+    ]
+  },
+
+  "bias": {
+    "enabled": false,
+    "_note": "Fisher bias: shift of the best fit when the data follow a 'truth' model and the fit uses this forecast's model. truth: {'method': 'grid', 'path': '.../other_grid'} (its fiducial; optional folder/filename/lensing) | {'method': 'file', 'file': 'cls.npz'} ({'AxB': C_ell by ell}) | {'method': 'parameter_shift', 'shifts': {'Omegam': 0.003}} (self-test: returns the shifts). sn_truth: {'method': 'dl_file', 'file': 'd_L.npy'} or parameter_shift. {'method': 'tables', ...as theory.cl_tables} | {'method': 'forecast'} (the theory of this forecast, with 'comparisons'). covariance_from: 'truth' (K_ALL) or 'analysis' (K_W). Diagnostics saved for every case: shifts, sigma, cos_K, chi2_tot/expl/resid, f_expl, S/N_tot, S/N_perp, per-ell chi2/B/F, per-spectrum S/N^2 (pair_snr).",
+    "metrics": null,
+    "_metrics": "list of 'truth' and/or 'analysis': every diagnostic in each metric (default [covariance_from])",
+    "fisher": null,
+    "_fisher": "inversion of F for the bias (default the fisher block); a pseudo-inverse keeps generalised-inverse values along degeneracies, e.g. {'inversion': 'numpy_pinv', 'precondition': true, 'rcond': 1e-12}",
+    "comparisons": [],
+    "_comparisons": "several analysis models in one run: [{'name': 'rsd', 'theory': {'cl_tables' or 'cl_grid': ...}, 'fixed': ['m1'], 'truth': optional}, ...]; results keyed '<name>/<case>', each model's own Fisher matrices in outputs/<run>/comparisons/<name>/",
+    "truth": {"method": "parameter_shift", "shifts": {"Omegam": 0.003, "H0": -0.3}},
+    "covariance_from": "analysis",
+    "sigma_from": "bias_fisher",
+    "_sigma_from": "sigma in shift/sigma: 'bias_fisher' (sqrt diag of the Fisher built with the bias covariance) or 'analysis' (the ordinary errors of the case, analysis model with its own covariance). Both are saved.",
+    "cases": null,
+    "include_ssc": true,
+    "include_priors": false
+  },
+
+  "_export": "optional block: {'format': 'cmbx', 'dir': '...', 'model': 'NAME', 'names': {case: suffix}, 'template': old products dir} writes one pickled dict per case for external plotting suites",
+  "_compare_with": "optional block: {'dir': '...', 'format': 'cmbx' or 'bobby', 'model': 'NAME'} compares Fish_Gauss, dFish_SSC, Fish_tot and sigma with reference products (comparison.csv)",
+
+  "plots": {
+    "make": ["triangle", "errors", "spectra", "sn_derivatives"],
+    "_make": "any of: triangle, errors, correlation, spectra, derivatives, derivative_methods, information, covariance, ssc, bias, sn_derivatives",
+    "parameters": ["Omegam", "Omegab", "sigma8", "ns", "H0"],
+    "cases": ["CMB", "Euclid", "EuclidxCMB", "EuclidxCMB+SN"],
+    "_cases": "cases in the triangle/errors/correlation figures (default: all)",
+    "format": "pdf",
+    "dpi": 200,
+    "labels": {},
+    "_labels": "LaTeX labels for parameters without a built-in one, e.g. {\"xb\": \"$x_B$\"}",
+    "colors": {},
+    "covariance_ell": 100,
+    "triangle_bias": true,
+    "derivative_methods": null,
+    "_derivative_methods": "list of derivative blocks compared by the 'derivative_methods' plot (default: polyfit 2 and 3, finite differences 3/5/9, newton 9)"
+  }
+}

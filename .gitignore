@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+*.egg-info/
+build/
+dist/
+.venv/
+.pytest_cache/
+.ipynb_checkpoints/
+outputs/
+# inputs you supply yourself (see data/README.md)
+data/*
+!data/README.md

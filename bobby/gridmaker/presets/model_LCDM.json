@@ -1,0 +1,30 @@
+{
+  "_note": "LambdaCDM with CAMB (or EFTCAMB: set code.name to eftcamb).",
+  "code": {
+    "name": "camb"
+  },
+  "model": {
+    "settings": {},
+    "parameters": {}
+  },
+  "cosmology": {
+    "H0": 67.0,
+    "Omegab": 0.05,
+    "Omegacdm": 0.268565,
+    "ns": 0.96,
+    "As": 2.12605e-09,
+    "tau": 0.058,
+    "mnu": 0.06
+  },
+  "nonlinear": {
+    "model": "mead2016"
+  },
+  "vary": [
+    "sigma8",
+    "H0",
+    "Omegab",
+    "Omegam",
+    "ns",
+    "mnu"
+  ]
+}

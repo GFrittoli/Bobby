@@ -1,0 +1,37 @@
+{
+  "_note": "LambdaCDM, the default: omega_b h^2 0.02257, omega_c h^2 0.11777, H0 68.44, n_s 0.9698, A_s 2.13e-9, tau 0.0621, Sum m_nu 0.06 eV; HMcode 2020 with feedback; Omega_m without the neutrinos; EFTCAMB (EFTflag 0, AWL 1).",
+  "code": {
+    "name": "eftcamb"
+  },
+  "model": {
+    "settings": {
+      "AWL": 1
+    },
+    "parameters": {}
+  },
+  "cosmology": {
+    "H0": 68.44,
+    "omegab_h2": 0.02257,
+    "omegacdm_h2": 0.11777,
+    "ns": 0.9698,
+    "As": 2.13e-09,
+    "tau": 0.0621,
+    "mnu": 0.06
+  },
+  "omegam_includes_nu": false,
+  "nonlinear": {
+    "model": "mead2020_feedback"
+  },
+  "cmb": {
+    "enabled": true,
+    "lmax": 2000
+  },
+  "vary": [
+    "sigma8",
+    "H0",
+    "Omegab",
+    "Omegam",
+    "ns",
+    "tau"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+ "_note": "Euclid (10 clustering + 10 lensing bins, Ilic et al. 2022) x CMB T, E, phi, LCDM, plain CAMB. Heavy in time and memory: try demo.json first.",
+ "name": "euclid_ilic2022",
+ "output": "@outputs/grids/euclid_ilic2022",
+ "preset": "LCDM",
+ "survey": "euclid_ilic2022",
+ "code": {
+  "name": "camb"
+ },
+ "cmb": {
+  "enabled": true,
+  "lmax": 1500
+ }
+}

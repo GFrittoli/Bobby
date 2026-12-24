@@ -1,0 +1,32 @@
+{
+ "_note": "A small LCDM grid: CMB T, E, phi to l = 2000 and luminosity distances at the DES-SN5YR redshifts (download the public DES-SN5YR release and point 'dir' to it).",
+ "name": "cmb_sn_lcdm",
+ "output": "@outputs/grids/cmb_sn_lcdm",
+ "preset": "LCDM",
+ "code": {
+  "name": "camb"
+ },
+ "cmb": {
+  "enabled": true,
+  "lmax": 2000
+ },
+ "supernovae": {
+  "enabled": true,
+  "sample": {
+   "survey": "des",
+   "dir": "/path/to/DES-SN5YR",
+   "muerr_cut": 0.5
+  }
+ },
+ "vary": [
+  "sigma8",
+  "H0",
+  "Omegam",
+  "Omegab",
+  "ns",
+  "tau"
+ ],
+ "precision": {
+  "AccuracyBoost": 1.0
+ }
+}

@@ -1,0 +1,33 @@
+{
+  "_note": "w0-wa dark energy (PPF in CAMB, fluid in CLASS). Bobby steps theta(1+eps): wa needs a non-zero fiducial (here -1e-5).",
+  "code": {
+    "name": "camb"
+  },
+  "model": {
+    "settings": {},
+    "parameters": {}
+  },
+  "cosmology": {
+    "H0": 67.0,
+    "Omegab": 0.05,
+    "Omegacdm": 0.268565,
+    "ns": 0.96,
+    "As": 2.12605e-09,
+    "tau": 0.058,
+    "mnu": 0.06,
+    "w0": -1.0,
+    "wa": -1e-05
+  },
+  "nonlinear": {
+    "model": "mead2016"
+  },
+  "vary": [
+    "sigma8",
+    "H0",
+    "Omegab",
+    "Omegam",
+    "ns",
+    "w0",
+    "wa"
+  ]
+}

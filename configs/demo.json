@@ -1,0 +1,26 @@
+{
+  "_note": "The demo: a coarse 3-bin Euclid-like survey x CMB T, E on the grid of configs/grids/demo.json (python make_grid.py configs/grids/demo.json, a few minutes with plain CAMB). Illustration only: l <= 600, 3 of 10 bins, no intrinsic alignments. n_gal, sigma_e and f_sky: Ilic et al. 2022 (3 galaxies/arcmin^2 per bin).",
+  "run_name": "demo",
+  "output_dir": "../outputs/demo",
+  "model": {"parameters": {"Omegam": null, "sigma8": null, "ns": null, "Omegab": null, "H0": null, "b3": null, "b6": null, "b9": null}},
+  "theory": {"cl_grid": {"path": "../outputs/grids/demo", "epsilons": [-0.02, -0.01, 0.0, 0.01, 0.02], "lensing": "potential"}},
+  "probes": {
+    "cmb": {"kind": "cmb", "fields": ["T", "E"], "fsky": 0.7,
+            "ell": {"method": "uniform", "lmin": 30, "lmax": 600},
+            "noise": {"method": "white", "T_uK_arcmin": 33, "P_uK_arcmin": 70, "beam_fwhm_arcmin": 7}},
+    "euclid_gc": {"kind": "galaxy_clustering", "fields": "W1-W3", "fsky": 0.36,
+                  "ell": {"method": "uniform", "lmin": 10, "lmax": 600},
+                  "noise": {"method": "shot", "n_gal_arcmin2_per_bin": [3.0, 3.0, 3.0]}},
+    "euclid_wl": {"kind": "weak_lensing", "fields": "W4-W6", "fsky": 0.36,
+                  "ell": {"method": "uniform", "lmin": 10, "lmax": 600},
+                  "noise": {"method": "shape", "n_gal_arcmin2_per_bin": [3.0, 3.0, 3.0], "sigma_e": 0.3}}
+  },
+  "cases": [
+    {"name": "WL", "probes": ["euclid_wl"]},
+    {"name": "3x2pt", "probes": ["euclid_gc", "euclid_wl"]},
+    {"name": "3x2pt x CMB", "probes": ["cmb", "euclid_gc", "euclid_wl"]}
+  ],
+  "covariance": {"fsky_method": "geom", "inversion": "field"},
+  "priors": {"list": [{"name": "omega_b_BBN", "type": "omega_b_h2", "sigma": 0.00038}]},
+  "plots": {"make": ["triangle", "errors", "spectra"], "parameters": ["Omegam", "sigma8", "ns", "H0"], "format": "png"}
+}

@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "bobby-fisher"
+version = "1.0.0"
+description = "Bobby: Fisher forecasts for cosmology (CMB, galaxy surveys and supernovae)"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "GPL-3.0-or-later" }
+authors = [{ name = "Guglielmo Frittoli" }]
+dependencies = ["numpy>=1.24,<2", "scipy", "matplotlib", "pandas", "mpmath", "python-flint"]
+
+[project.optional-dependencies]
+gui = ["PySide6"]
+web = ["panel", "bokeh"]
+grids = ["camb"]
+test = ["pytest"]
+
+[tool.setuptools.packages.find]
+include = ["bobby*"]
+
+[tool.setuptools.package-data]
+"bobby.gridmaker" = ["presets/*.json"]

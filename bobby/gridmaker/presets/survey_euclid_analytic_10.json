@@ -1,0 +1,82 @@
+{
+  "_note": "Euclid analytic n(z) in 10 photometric bins: dN/dz ~ (z/z0)^2 exp[-(z/z0)^1.5], z_med 0.9, Gaussian photo-z sigma_b = 0.05(1+z) with 10% outliers; cubic b(z) and cubic magnification slope s(z) at the bin centres; eNLA IA (A 1, eta 1e-4, beta 0.6) without luminosity dependence (ia_luminosity: false, so betaIA has no effect); every relativistic number-count term; l_max 2000. The default survey.",
+  "galaxies": {
+    "nofz": {
+      "analytic": "euclid",
+      "z_med": 0.9,
+      "edges": [
+        0.001,
+        0.418,
+        0.56,
+        0.678,
+        0.789,
+        0.9,
+        1.019,
+        1.155,
+        1.324,
+        1.576,
+        2.5
+      ],
+      "c_b": 1.0,
+      "z_b": 0.0,
+      "sigma_b": 0.05,
+      "c_0": 1.0,
+      "z_0": 0.1,
+      "sigma_0": 0.05,
+      "f_out": 0.1,
+      "z": {
+        "min": 0.001,
+        "max": 2.501,
+        "step": 0.001
+      }
+    },
+    "clustering_bins": "all",
+    "lensing_bins": "all",
+    "taper": null,
+    "bias": {
+      "model": "polynomial",
+      "coeff": [
+        0.5125,
+        1.377,
+        0.222,
+        -0.249
+      ]
+    },
+    "magnification": {
+      "model": "polynomial_s",
+      "coeff": [
+        0.0842,
+        0.0532,
+        0.298,
+        -0.0113
+      ]
+    },
+    "z_mean": "centres",
+    "lmax": 2000,
+    "ia_luminosity": false,
+    "ia_growth_fiducial": true
+  },
+  "ia": {
+    "AIA": 1.0,
+    "epsIA": 0.0001,
+    "betaIA": 0.6
+  },
+  "source_terms": {
+    "counts_timedelay": true,
+    "counts_ISW": true,
+    "counts_potential": true
+  },
+  "vary_nuisance": [
+    "AIA",
+    "epsIA",
+    "betaIA",
+    "b1",
+    "b2",
+    "b3",
+    "b4",
+    "m1",
+    "m2",
+    "m3",
+    "m4"
+  ]
+}

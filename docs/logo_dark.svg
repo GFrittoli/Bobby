@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 240" role="img" aria-label="Bobby: Fisher forecasts, one move ahead">
+<clipPath id="r"><rect width="240" height="240" rx="44"/></clipPath>
+<g clip-path="url(#r)"><rect width="240" height="240" fill="#16243a"/><g fill="#fff" fill-opacity=".07"><rect x="0" y="60" width="60" height="60"/><rect x="0" y="180" width="60" height="60"/><rect x="60" y="0" width="60" height="60"/><rect x="60" y="120" width="60" height="60"/><rect x="120" y="60" width="60" height="60"/><rect x="120" y="180" width="60" height="60"/><rect x="180" y="0" width="60" height="60"/><rect x="180" y="120" width="60" height="60"/></g></g>
+<g transform="translate(20 20)">
+  <g fill="#f6efe0">
+    <path d="M94 12h12v13h13v12h-13v17h-12V37H81V25h13z"/>
+    <path d="M100 50c-13 0-20 9-17 20 2 8 8 14 11 22h12c3-8 9-14 11-22 3-11-4-20-17-20z"/>
+    <path d="M96 92C88 72 70 62 54 66 34 71 27 92 37 110c6 11 17 22 23 38h80c6-16 17-27 23-38 10-18 3-39-17-44-16-4-34 6-42 26z"/>
+    <rect x="54" y="152" width="92" height="12" rx="4"/>
+    <path d="M50 169h100c6 0 10 5 10 11v8H40v-8c0-6 4-11 10-11z"/>
+  </g>
+  <g transform="rotate(-24 100 117)" stroke="#16243a" stroke-width="3" fill="#3f9c9a">
+    <ellipse cx="100" cy="117" rx="45" ry="17" fill-opacity=".35"/>
+    <ellipse cx="100" cy="117" rx="26" ry="9.5"/>
+  </g>
+  <circle cx="100" cy="117" r="3.6" fill="#e0a83a"/></g>
+<text x="284" y="138" font-family="Georgia, 'Times New Roman', 'DejaVu Serif', serif" font-size="118" font-weight="700" fill="#f6efe0">Bobby</text>
+<text x="290" y="202" font-family="Georgia, 'Times New Roman', 'DejaVu Serif', serif" font-size="31" font-style="italic" fill="#b9c0ca">Fisher forecasts, one move ahead</text>
+</svg>
