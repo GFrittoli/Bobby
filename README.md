@@ -24,34 +24,130 @@ game is played.*
 
 ## Features
 
-**Probes**
-- CMB temperature, polarisation and lensing; tomographic galaxy clustering and weak lensing; every cross-spectrum.
-- Supernova Hubble diagrams: DES-SN5YR, Pantheon+ or your own sample, as observed or rescaled to a future survey.
-- Any combination as named *cases*: drop probes, bins, cross-correlations or single spectra, or add independent data sets.
+[Probes](#probes) · [Data vector](#data-vector) · [Scale cuts](#scale-cuts) · [Noise](#noise) ·
+[Derivatives](#derivatives) · [Covariance](#covariance) · [Matrix inversion](#matrix-inversion) ·
+[Super-sample covariance](#super-sample-covariance) · [Priors and parameters](#priors-and-parameters) ·
+[Fisher bias](#fisher-bias) · [Diagnostics and figures](#diagnostics-and-figures) ·
+[Grid maker](#grid-maker) · [Desktop window](#desktop-window) · [Reproducibility](#reproducibility)
 
-**Scale cuts and noise**
-- Multipole ranges per probe or per bin, from a fixed k_max, or from a k_max(z) set by the linear power spectrum.
-- Scans of a scale cut, with automatic selection by Δχ² or by the parameter bias it causes.
-- Shot, shape, white + beam or constant noise, or noise curves from a file.
+This is an overview. Every option, with its allowed values and default, is in [FEATURES.md](FEATURES.md).
 
-**Derivatives**
-- Polynomial fits, finite differences on any stencil, Newton divided differences, or precomputed derivatives, chosen per parameter.
+### Probes
 
-**Covariance and inversion**
-- Gaussian covariance with several f_sky rules, including surveys that overlap only partly.
-- A fast analytic inverse, plus general methods from NumPy to exact rational and 50-digit arithmetic.
-- Super-sample covariance through [PySSC](https://github.com/fabienlacasa/PySSC) or Spaceborne.
+| probe | fields | notes |
+|---|---|---|
+| CMB | temperature, E-mode polarisation, lensing | several experiments can sit in one file (e.g. Planck and a ground-based survey) |
+| Galaxy clustering | any number of tomographic bins | galaxy bias as a polynomial in z or one value per bin; magnification bias |
+| Weak lensing | any number of tomographic bins | optional multiplicative shear bias per bin, with analytic derivatives; intrinsic alignments when the Boltzmann code has them |
+| Supernovae | Hubble diagram | DES-SN5YR, Pantheon+ or your own redshifts and covariance; as observed, or rescaled to a future number of supernovae with chosen systematics; free magnitude offset |
 
-**Beyond error bars**
-- Fisher bias: how far the best fit moves when the model leaves something out, and how much of the difference a parameter shift can hide.
-- Gaussian and BBN priors, external Fisher matrices, change of parameter basis.
-- Signal-to-noise per probe pair, conditioning and stability checks, triangle plots and other figures.
+All cross-correlations between the CMB, clustering and lensing fields are included by default.
 
-**Grids of spectra**
-- A grid maker for CAMB, EFTCAMB, CLASS and hi_class, including modified-gravity parameters. It resumes where it stopped and manages memory.
-- The Euclid photometric survey of [Ilić et al. 2022](https://arxiv.org/abs/2106.08346) as a preset, with its analytic n(z).
+### Data vector
 
-Every option, with its allowed values and default, is in [FEATURES.md](FEATURES.md).
+A forecast holds any number of named *cases*, each a combination of probes. For each case you can:
+
+- drop the cross-correlations between two probes, or between the bins of one probe;
+- keep or drop single spectra by pattern (`"TxT"`, `"W1xW14"`, `"Tx*"`), or whole bins;
+- set the multipole range of a single spectrum, or cap all of them;
+- add the Fisher matrices of independent cases (e.g. a large-scale and a small-scale CMB experiment).
+
+### Scale cuts
+
+- **Flat** ℓ ranges, per probe or per bin.
+- **Fixed k_max**, turned into an ℓ_max for each bin from its redshift, in h/Mpc or 1/Mpc.
+- **Redshift-dependent k_max(z)** from the linear power spectrum, with a threshold on the density variance σ(R) or on the linear displacement. It can follow the growth of a modified-gravity model.
+- **Named sets** of cuts (e.g. pessimistic and optimistic) in one file, chosen case by case.
+- **Scans**: recompute the errors for a list of cuts, and pick the most aggressive one that keeps Δχ² or the parameter bias below a limit, with optional bisection.
+
+### Noise
+
+Shot noise from the galaxy density, shape noise, white noise with a Gaussian beam, a constant value, no noise, or
+curves from a file. Any of them can be scaled by a factor.
+
+### Derivatives
+
+- **Polynomial fit** of any order through the steps around the fiducial, with the quality of the fit reported.
+- **Finite differences** on any stencil, including unevenly spaced steps.
+- **Newton divided differences**, an independent computation of the same estimate.
+- **Precomputed** derivatives, or a fit to one-off runs at absolute offsets, for parameters whose fiducial is near zero.
+
+The method and the steps can differ from one parameter to another, and a figure compares the methods. Derivatives
+are saved and reused until the grid or the settings change.
+
+### Covariance
+
+- Gaussian covariance of all auto- and cross-spectra, or a covariance supplied with your own tables of spectra.
+- Five ways to treat the sky fractions of surveys with different footprints: `geom` (geometric mean), `min`, `overall` (one value), `overlap` (from the area the maps share) and `split` (one Fisher matrix per sky region, summed).
+
+### Matrix inversion
+
+- **`field`**, the default: an exact analytic inverse built from the small covariance of the fields. It is the fastest method, and Bobby says when a case cannot use it and what it uses instead.
+- **Double precision**: `numpy_inv`, `numpy_pinv`, `svd`, `cholesky`, `solve`, with optional rescaling to unit diagonal.
+- **High precision**: `mpmath` and `mpmath_pseudo`, ball arithmetic with a chosen number of digits (`SFX_method`), and exact rational arithmetic (`flint`).
+
+Slow inverses are saved, so changing a parameter or a prior does not repeat them. Parameters that a case does not
+constrain are left out and listed, and exact degeneracies are detected and reported.
+
+### Super-sample covariance
+
+Added through a Woodbury update, with the variance of the background mode from one of:
+
+- [PySSC](https://github.com/fabienlacasa/PySSC);
+- Spaceborne's σ²_b(z₁, z₂) on the same redshift kernels;
+- a file you computed elsewhere;
+- a full Spaceborne calculation with its own responses, to which Bobby adds CMB lensing.
+
+These need the external codes, and the first two also need kernels and responses that you supply
+([formats](data/README.md)).
+
+### Priors and parameters
+
+- Gaussian priors on single parameters, a BBN prior on Ω_b h², or a whole external Fisher matrix, matched by parameter name. Results are saved with and without priors.
+- Any parameter can be fixed or varied without recomputing the spectra.
+- Change of basis from (ω_b, ω_c, H₀, A_s, n_s) to (Ω_b, Ω_m, H₀, σ₈, n_s).
+
+### Fisher bias
+
+What happens if the data follow one model and you fit another? Bobby computes:
+
+- the shift of every best-fit parameter, in absolute terms and in units of its error;
+- the total χ² difference between the models, and the fraction a parameter shift can absorb;
+- the significance that remains after the fit, and how closely each parameter mimics the difference;
+- the contribution of each multipole and each spectrum.
+
+The true model can be another grid, a file of spectra, or a known shift used as a self-test. Several simplified
+models can be compared with one truth in a single run.
+
+### Diagnostics and figures
+
+- Signal-to-noise per pair of probes, alone, given the other spectra, or marginalised over their amplitudes.
+- Conditioning of each Fisher matrix, and a stability check with a second inversion method.
+- Errors as a function of ℓ_max, and comparison with reference Fisher matrices.
+- Figures: triangle plot, error bars, correlation matrix, spectra with noise, derivatives, comparison of derivative methods, information against ℓ_max, covariance, super-sample impact, Fisher bias, and supernova derivatives.
+
+### Grid maker
+
+- Runs **CAMB, EFTCAMB, CLASS or hi_class** at every step from one JSON file, and writes a starting forecast for the finished grid.
+- Varies standard parameters, w₀ and w_a, neutrino mass, galaxy and magnification bias, intrinsic alignments, photo-z shifts, and any parameter of a modified-gravity model. σ₈ can be held fixed at each step.
+- Ready-made models: ΛCDM, w₀w_a, Horndeski α_B, and Jordan–Brans–Dicke.
+- Ready-made surveys: the Euclid photometric survey of [Ilić et al. 2022](https://arxiv.org/abs/2106.08346), and a 10-bin version with intrinsic alignments, magnification and relativistic terms. Your own n(z) files work too.
+- Resumes where it stopped, retries failed points, and limits parallel runs to the memory available.
+
+### Desktop window
+
+- Build a forecast in five steps: data, data vector, survey settings, parameters, numerics.
+- Pick spectra by clicking on a matrix of all of them, and edit the ℓ range of each bin.
+- Compute in the background with progress bars, and overlay any number of saved Fisher matrices.
+- Fix parameters, add priors or lower ℓ_max, and see the contours update without a new computation.
+- Compute the bias between two models, scan scale cuts, and make grids without leaving the window.
+- Save the set-up as JSON and rerun it from the command line. A browser version is included.
+
+### Reproducibility
+
+- One JSON file defines the whole forecast. It is checked before anything runs, and misspelled options are errors with a suggestion.
+- `--check` describes the forecast in words, and every run saves the configuration it used, with all defaults filled in.
+- Each stage can be run on its own; changing a setting recomputes only what depends on it.
 
 ## Installation
 
